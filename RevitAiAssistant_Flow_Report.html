@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>รายงาน Proof of Concept: Revit AI Assistant</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #5f6b7a;
+      --line: #d8dee8;
+      --panel: #ffffff;
+      --soft: #f5f7fb;
+      --brand: #1f6feb;
+      --brand-soft: #eaf2ff;
+      --ok: #188038;
+      --warn: #b45309;
+      --danger: #b42318;
+      --code: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--soft);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.7;
+    }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 22px 56px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #143b7d, #1f6feb);
+      color: white;
+      padding: 34px;
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(24, 54, 97, 0.18);
+    }
+
+    header .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      font-size: 13px;
+      letter-spacing: 0.2px;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    header p {
+      max-width: 900px;
+      margin: 14px 0 0;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 17px;
+    }
+
+    main {
+      margin-top: 24px;
+    }
+
+    section {
+      margin-top: 18px;
+      padding: 26px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    h2 {
+      margin-bottom: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--line);
+      font-size: 23px;
+    }
+
+    h3 {
+      margin-top: 18px;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    p {
+      margin: 8px 0;
+    }
+
+    ul, ol {
+      margin-top: 8px;
+      padding-left: 26px;
+    }
+
+    li {
+      margin: 4px 0;
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .grid.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .card strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--brand);
+    }
+
+    .note {
+      padding: 13px 15px;
+      margin: 12px 0;
+      border-left: 4px solid var(--brand);
+      background: var(--brand-soft);
+      border-radius: 6px;
+    }
+
+    .warn {
+      border-left-color: var(--warn);
+      background: #fff7ed;
+    }
+
+    .ok {
+      border-left-color: var(--ok);
+      background: #edf7ee;
+    }
+
+    code, pre {
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    code {
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: #eef2f7;
+      color: #0f172a;
+    }
+
+    pre {
+      overflow: auto;
+      padding: 14px;
+      border-radius: 8px;
+      color: #d7e1ff;
+      background: var(--code);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    table {
+      width: 100%;
+      margin: 12px 0;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: #edf2fa;
+      font-weight: 700;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #eef2f7;
+      color: #334155;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
+      margin: 18px 0;
+    }
+
+    .flow-step {
+      position: relative;
+      min-height: 120px;
+      padding: 15px 12px;
+      border: 1px solid #c9d6ea;
+      border-radius: 8px;
+      background: #f8fbff;
+    }
+
+    .flow-step:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: -10px;
+      width: 10px;
+      height: 2px;
+      background: #8aa9d6;
+    }
+
+    .flow-step b {
+      display: block;
+      margin-bottom: 6px;
+      color: #174ea6;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .sequence {
+      counter-reset: step;
+      display: grid;
+      gap: 10px;
+    }
+
+    .sequence .item {
+      position: relative;
+      padding: 14px 14px 14px 52px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .sequence .item::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      color: white;
+      background: var(--brand);
+      text-align: center;
+      line-height: 26px;
+      font-weight: 700;
+    }
+
+    .footer {
+      margin-top: 18px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+      .grid.two, .grid.three, .flow {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-step:not(:last-child)::after {
+        display: none;
+      }
+
+      header {
+        padding: 24px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <span class="tag">Proof of Concept Report</span>
+      <h1>Revit AI Assistant: Flow การทำงานของเครื่องมือต้นแบบ</h1>
+      <p>
+        เอกสารนี้อธิบายภาพรวมการทำงานของเครื่องมือ Revit AI Assistant ในภาษาที่ไม่เน้นเทคนิค
+        เพื่อใช้ประกอบรายงานว่าแนวคิดการนำ AI มาเชื่อมกับ Revit สามารถทำได้จริงในระดับต้นแบบ
+      </p>
+    </header>
+
+    <main>
+      <section>
+        <h2>1. สรุปภาพรวม</h2>
+        <p>
+          Revit AI Assistant เป็นเครื่องมือต้นแบบที่ทำให้ผู้ใช้สามารถพิมพ์คำสั่งด้วยภาษาปกติ
+          แล้วให้ AI ช่วยตีความคำสั่งนั้น จากนั้นระบบจะไปอ่านข้อมูลจากโมเดล Revit หรือสั่งงาน Revit API
+          ผ่านเครื่องมือที่เตรียมไว้
+        </p>
+        <p>
+          ตัวอย่างคำสั่งที่รองรับในระดับ Proof of Concept ได้แก่ การนับจำนวนวัตถุ การอ่านค่าพารามิเตอร์
+          การถอดปริมาณเป็นตาราง และการขอแก้ค่าพารามิเตอร์บางรายการโดยต้องให้ผู้ใช้ยืนยันก่อนเสมอ
+        </p>
+
+        <div class="grid three">
+          <div class="card">
+            <strong>ผู้ใช้</strong>
+            พิมพ์คำถามหรือคำสั่ง เช่น “ถอดปริมาณผนัง แยกตาม Type”
+          </div>
+          <div class="card">
+            <strong>AI</strong>
+            วิเคราะห์ว่าควรตอบเองหรือควรเรียกเครื่องมือใน Revit
+          </div>
+          <div class="card">
+            <strong>Revit</strong>
+            ให้ข้อมูลจริงจากโมเดล เช่น Element, Parameter, ปริมาณ และหน่วย
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>2. Flow หลักแบบเข้าใจง่าย</h2>
+        <div class="flow">
+          <div class="flow-step">
+            <b>1. User</b>
+            ผู้ใช้พิมพ์คำสั่งในหน้าต่างแชท
+            <div class="small">เช่น ถอดปริมาณผนัง</div>
+          </div>
+          <div class="flow-step">
+            <b>2. Chat UI</b>
+            ระบบรับคำสั่งและแนบข้อมูลพื้นฐานของ Revit
+            <div class="small">ไฟล์, View, Selection</div>
+          </div>
+          <div class="flow-step">
+            <b>3. Gemini API</b>
+            AI วิเคราะห์เจตนาและเลือกว่าจะตอบหรือเรียก Tool
+            <div class="small">Function Calling</div>
+          </div>
+          <div class="flow-step">
+            <b>4. Revit Tools</b>
+            Add-in สั่ง Revit API อ่านหรือแก้ข้อมูล
+            <div class="small">ผ่าน ExternalEvent Queue</div>
+          </div>
+          <div class="flow-step">
+            <b>5. Result</b>
+            ส่งผลลัพธ์กลับให้ AI สรุปเป็นภาษาคนอ่านง่าย
+            <div class="small">ตาราง, ยอดรวม, หน่วย</div>
+          </div>
+        </div>
+
+        <div class="note">
+          หัวใจของระบบคือ AI ไม่ได้แก้ Revit เองโดยตรง แต่ AI “ขอเรียกเครื่องมือ”
+          แล้ว Add-in เป็นตัวกลางที่ควบคุมว่าจะไปอ่านหรือแก้โมเดลอย่างไร
+        </div>
+      </section>
+
+      <section>
+        <h2>3. ลำดับการทำงานโดยละเอียด</h2>
+        <div class="sequence">
+          <div class="item">
+            <h3>ผู้ใช้พิมพ์คำสั่ง</h3>
+            <p>
+              ผู้ใช้พิมพ์คำสั่งในหน้าต่าง AI Assistant เช่น “ถอดปริมาณผนังทั้งหมดในโปรเจค”
+              หรือ “อ่านค่าพารามิเตอร์ของวัตถุที่เลือก”
+            </p>
+          </div>
+
+          <div class="item">
+            <h3>ระบบแนบข้อมูลบริบทของ Revit</h3>
+            <p>
+              ก่อนส่งไปหา AI ระบบจะแนบข้อมูลพื้นฐาน เช่น ชื่อไฟล์ที่เปิดอยู่ Active View
+              จำนวนวัตถุที่เลือกอยู่ และกฎเรื่องหน่วยสำหรับงานในประเทศไทย
+            </p>
+          </div>
+
+          <div class="item">
+            <h3>ส่ง Request ไปยัง Gemini API</h3>
+            <p>
+              ระบบส่งคำถามพร้อมประวัติบทสนทนาล่าสุดและรายชื่อ Tools ที่ AI สามารถเรียกใช้ได้
+              ไปยัง Gemini API
+            </p>
+          </div>
+
+          <div class="item">
+            <h3>AI วิเคราะห์คำสั่ง</h3>
+            <p>
+              AI จะตัดสินใจว่าเป็นคำถามทั่วไปที่ตอบได้เลย หรือเป็นคำสั่งที่ต้องอ่านข้อมูลจาก Revit
+              หากต้องอ่านข้อมูล AI จะส่งคำสั่งกลับมาในรูปแบบ Function Call
+            </p>
+          </div>
+
+          <div class="item">
+            <h3>Add-in แปลง Function Call เป็นคำสั่ง Revit</h3>
+            <p>
+              เมื่อ AI เรียก Tool เช่น <code>RevitQuantityTakeoff</code> Add-in จะรับชื่อ Tool
+              และค่าที่ AI ส่งมา แล้วไปทำงานกับ Revit API ตามกฎที่กำหนดไว้
+            </p>
+          </div>
+
+          <div class="item">
+            <h3>Revit API ทำงานจริงในโมเดล</h3>
+            <p>
+              ระบบใช้ Revit API เพื่อค้นหา Element อ่าน Parameter รวมปริมาณ หรือแก้ค่าบางอย่างในโมเดล
+              โดยคำสั่งที่เกี่ยวข้องกับ Revit จะถูกจัดคิวผ่าน ExternalEvent Queue เพื่อให้ทำงานบน Revit Main Thread อย่างปลอดภัย
+            </p>
+          </div>
+
+          <div class="item">
+            <h3>ส่งผลลัพธ์กลับให้ AI</h3>
+            <p>
+              ผลลัพธ์จาก Revit จะถูกส่งกลับเป็นข้อมูลที่มีโครงสร้าง เช่น columns, rows, totals, notes และหน่วย
+              จากนั้น AI จะนำข้อมูลนี้ไปเรียบเรียงเป็นคำตอบ
+            </p>
+          </div>
+
+          <div class="item">
+            <h3>แสดงผลลัพธ์ให้ผู้ใช้</h3>
+            <p>
+              ผู้ใช้ได้รับคำตอบในหน้าต่างแชท เช่น ตารางถอดปริมาณ สรุปยอดรวม หรือคำอธิบายผลลัพธ์
+              และสามารถถามต่อจากผลลัพธ์นั้นได้
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>4. บทบาทของแต่ละส่วนในระบบ</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ส่วนประกอบ</th>
+              <th>หน้าที่</th>
+              <th>ตัวอย่าง</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>User</td>
+              <td>พิมพ์คำสั่งด้วยภาษาปกติ</td>
+              <td>“ถอดปริมาณผนังแยกตาม Type”</td>
+            </tr>
+            <tr>
+              <td>Chat UI</td>
+              <td>รับคำสั่ง แสดงผลลัพธ์ และจัดการ API Key</td>
+              <td>หน้าต่าง WPF ใน Revit</td>
+            </tr>
+            <tr>
+              <td>Gemini API</td>
+              <td>ตีความคำสั่ง ตอบคำถาม หรือเลือก Tool ที่ต้องใช้</td>
+              <td>เลือกเรียก <code>RevitQuantityTakeoff</code></td>
+            </tr>
+            <tr>
+              <td>Tool Dispatcher</td>
+              <td>รับ Function Call จาก AI แล้วส่งต่อไปยังฟังก์ชัน C# ที่ตรงกัน</td>
+              <td>แยก Tool ตามชื่อที่ AI เรียก</td>
+            </tr>
+            <tr>
+              <td>ExternalEvent Queue</td>
+              <td>จัดคิวคำสั่ง Revit API ให้ทำงานทีละรายการบน Revit Main Thread</td>
+              <td>กันคำสั่งทับกันเมื่อ AI เรียกหลาย Tool</td>
+            </tr>
+            <tr>
+              <td>Revit API</td>
+              <td>อ่านหรือแก้ข้อมูลจริงในโมเดล</td>
+              <td>ค้นหา Walls, อ่าน Parameter, รวม Area</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>5. การสื่อสารกับ AI API และ Token</h2>
+        <p>
+          การคุยกับ Gemini API ไม่ใช่แค่ส่งข้อความล่าสุดไปอย่างเดียว แต่ระบบจะส่งข้อมูลประกอบหลายส่วน
+          เพื่อให้ AI เข้าใจบริบทและเรียกเครื่องมือได้ถูกต้อง
+        </p>
+
+        <h3>ข้อมูลที่ส่งไปใน Request</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>ข้อมูล</th>
+              <th>ใช้เพื่ออะไร</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ข้อความจากผู้ใช้</td>
+              <td>เป็นคำสั่งหรือคำถามหลักที่ต้องตอบ</td>
+            </tr>
+            <tr>
+              <td>System Instruction</td>
+              <td>บอกบทบาทของ AI, กฎความปลอดภัย, กฎหน่วย, และวิธีเลือก Tool</td>
+            </tr>
+            <tr>
+              <td>Chat History</td>
+              <td>ช่วยให้ AI เข้าใจบทสนทนาก่อนหน้า</td>
+            </tr>
+            <tr>
+              <td>Tool Schemas</td>
+              <td>บอก AI ว่ามีเครื่องมืออะไร เรียกอย่างไร และต้องส่งค่าอะไรบ้าง</td>
+            </tr>
+            <tr>
+              <td>Function Response</td>
+              <td>ผลลัพธ์จาก Revit ที่ส่งกลับให้ AI สรุปให้ผู้ใช้</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Token คืออะไร</h3>
+        <p>
+          Token คือหน่วยย่อยของข้อความที่ AI ใช้คิดค่าใช้จ่ายและขนาดบริบท ยิ่งส่งข้อความยาว ตารางใหญ่
+          หรือประวัติแชทยาว Token ก็ยิ่งมากขึ้น
+        </p>
+
+        <div class="grid two">
+          <div class="card">
+            <strong>ปัญหาที่พบ</strong>
+            ถ้าส่งผลลัพธ์จาก Revit ขนาดใหญ่กลับเข้าแชทซ้ำไปเรื่อยๆ Token จะบวม ทำให้ช้า แพง หรือ API ตอบ error ได้
+          </div>
+          <div class="card">
+            <strong>วิธีจัดการใน PoC</strong>
+            จำกัด Chat History ล่าสุด, จำกัดจำนวน rows, จำกัดจำนวน Tool Call ต่อคำถาม และให้ผลลัพธ์เป็น structured table
+          </div>
+        </div>
+
+        <div class="note warn">
+          ระบบใช้ history limit เพื่อควบคุม Token แต่ยังต้องรักษาลำดับ Function Call ให้ถูกต้อง
+          ไม่เช่นนั้น Gemini API อาจตอบ Error 400 ได้
+        </div>
+      </section>
+
+      <section>
+        <h2>6. การแปลงคำสั่งจากผู้ใช้เป็น Function Call</h2>
+        <p>
+          จุดสำคัญของระบบนี้คือ AI สามารถแปลงคำสั่งภาษาคนให้กลายเป็นคำสั่งเรียก Tool ได้
+          โดยผู้ใช้ไม่ต้องรู้ชื่อฟังก์ชันหรือโครงสร้างข้อมูลภายใน
+        </p>
+
+        <h3>ตัวอย่างคำสั่งผู้ใช้</h3>
+        <pre>ถอดปริมาณผนังทั้งหมด แยกตาม Type พร้อมพื้นที่รวม</pre>
+
+        <h3>สิ่งที่ Gemini อาจแปลงกลับมา</h3>
+        <pre>{
+  "name": "RevitQuantityTakeoff",
+  "args": {
+    "category": "Walls",
+    "scope": "Project",
+    "group_by": ["Family", "Type"],
+    "quantity_mode": "Area",
+    "max_rows": 50
+  }
+}</pre>
+
+        <h3>สิ่งที่ Add-in ทำต่อ</h3>
+        <ol>
+          <li>รับชื่อ Tool ว่าเป็น <code>RevitQuantityTakeoff</code></li>
+          <li>ใช้ Revit API หา Walls ทั้งหมดใน Project</li>
+          <li>จัดกลุ่มตาม Family และ Type</li>
+          <li>รวมพื้นที่และแปลงหน่วยเป็น <code>ตร.ม.</code></li>
+          <li>ส่งตารางผลลัพธ์กลับไปให้ Gemini สรุป</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>7. Tools ที่มีใน PoC</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Tool</th>
+              <th>ใช้ทำอะไร</th>
+              <th>ตัวอย่างคำสั่ง</th>
+              <th>สถานะความปลอดภัย</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>RevitQueryElements</code></td>
+              <td>ค้นหาและนับ Element ในโมเดล</td>
+              <td>“มีประตูกี่บาน”</td>
+              <td><span class="pill">Read-only</span></td>
+            </tr>
+            <tr>
+              <td><code>RevitGetElementData</code></td>
+              <td>อ่าน Parameter ของ Element ที่เลือกหรือ Element ID ที่ระบุ</td>
+              <td>“อ่านค่า Fire Rating ของประตูนี้”</td>
+              <td><span class="pill">Read-only</span></td>
+            </tr>
+            <tr>
+              <td><code>RevitQuantityTakeoff</code></td>
+              <td>ถอดปริมาณเป็นตาราง พร้อมหน่วยสำหรับงานไทย</td>
+              <td>“ถอดปริมาณผนังแยกตาม Type”</td>
+              <td><span class="pill">Read-only</span></td>
+            </tr>
+            <tr>
+              <td><code>RevitUpdateElement</code></td>
+              <td>ขอแก้ไข Instance Parameter บางรายการ</td>
+              <td>“เปลี่ยน Mark เป็น W-01”</td>
+              <td><span class="pill">ต้องยืนยันก่อน</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>8. ตัวอย่างผลลัพธ์ที่ส่งกลับให้ AI</h2>
+        <p>
+          หลังจาก Revit API ทำงานเสร็จ ระบบจะส่งข้อมูลกลับเป็นโครงสร้างที่อ่านต่อได้ง่าย
+          ไม่ใช่แค่ข้อความยาวๆ
+        </p>
+
+        <pre>{
+  "status": "success",
+  "category": "Walls",
+  "scope": "Project",
+  "quantity_mode": "Area",
+  "quantity_unit": "ตร.ม.",
+  "unit_system": "Metric for Thailand",
+  "columns": ["Family", "Type", "Count (ชิ้น)", "Area (ตร.ม.)"],
+  "rows": [
+    {
+      "Family": "Walls",
+      "Type": "W20B Concrete Wall",
+      "Count (ชิ้น)": 11,
+      "Area (ตร.ม.)": 711.20
+    }
+  ],
+  "totals": {
+    "Count (ชิ้น)": 23,
+    "Area (ตร.ม.)": 1250.40
+  }
+}</pre>
+
+        <p>
+          จากนั้น Gemini จะนำข้อมูลนี้ไปแสดงเป็นตารางและสรุปผลให้ผู้ใช้ เช่น จำนวนรวม พื้นที่รวม
+          และหมายเหตุเรื่องหน่วย
+        </p>
+      </section>
+
+      <section>
+        <h2>9. การจัดการหน่วยสำหรับงานในประเทศไทย</h2>
+        <p>
+          เนื่องจาก Revit เก็บค่าบางอย่างเป็นหน่วยภายในของโปรแกรม ระบบจึงต้องแปลงหน่วยก่อนแสดงผล
+          เพื่อให้ผู้ใช้ในประเทศไทยอ่านได้ทันที
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>ชนิดปริมาณ</th>
+              <th>หน่วยที่แสดง</th>
+              <th>ตัวอย่างหัวตาราง</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>จำนวน</td>
+              <td>ชิ้น</td>
+              <td><code>Count (ชิ้น)</code></td>
+            </tr>
+            <tr>
+              <td>ความยาว</td>
+              <td>เมตร</td>
+              <td><code>Length (ม.)</code></td>
+            </tr>
+            <tr>
+              <td>พื้นที่</td>
+              <td>ตารางเมตร</td>
+              <td><code>Area (ตร.ม.)</code></td>
+            </tr>
+            <tr>
+              <td>ปริมาตร</td>
+              <td>ลูกบาศก์เมตร</td>
+              <td><code>Volume (ลบ.ม.)</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="note ok">
+          ในคำตอบที่เป็นปริมาณ ระบบถูกตั้งให้แสดงหน่วยเสมอ เช่น ไม่แสดงเพียง “243.2”
+          แต่ต้องแสดงเป็น “243.2 ตร.ม.”
+        </div>
+      </section>
+
+      <section>
+        <h2>10. การแก้ไขโมเดลและการป้องกันความเสี่ยง</h2>
+        <p>
+          PoC นี้ทดลองให้ AI ขอแก้ค่าบางอย่างในโมเดลได้ แต่ไม่ได้ปล่อยให้ AI แก้โมเดลทันที
+          เพราะโมเดล BIM เป็นข้อมูลสำคัญและอาจกระทบงานจริง
+        </p>
+
+        <ul>
+          <li>ก่อนแก้โมเดลต้องมีหน้าต่างให้ผู้ใช้กดยืนยัน</li>
+          <li>อนุญาตเฉพาะ Instance Parameter ในระดับต้นแบบ</li>
+          <li>บล็อก Type Parameter เพราะอาจกระทบวัตถุหลายชิ้นพร้อมกัน</li>
+          <li>ถ้าแก้ไม่สำเร็จทั้งหมด ระบบจะ rollback แทนการ commit เปล่าๆ</li>
+          <li>มีปุ่ม Stop และ Clear เพื่อลดความเสี่ยงจากการทำงานยาวหรือ context ผิด</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>11. การจัดการ API Key และความปลอดภัย</h2>
+        <p>
+          ระบบต้องใช้ API Key เพื่อเรียก Gemini API แต่ไม่ได้ฝัง API Key ไว้ใน source code
+          เพื่อลดความเสี่ยงที่ key จะหลุดเมื่อส่งต่อไฟล์หรือ commit โปรเจค
+        </p>
+
+        <div class="grid two">
+          <div class="card">
+            <strong>วิธีใช้งาน</strong>
+            ผู้ใช้กรอก API Key ครั้งแรก จากนั้นระบบจะจำไว้สำหรับ Windows user คนเดิม
+          </div>
+          <div class="card">
+            <strong>วิธีเก็บ</strong>
+            บันทึกแบบเข้ารหัสด้วย Windows DPAPI ไว้ในเครื่อง ไม่ได้บันทึกเป็นข้อความธรรมดาใน source code
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>12. ข้อจำกัดของ Proof of Concept</h2>
+        <ul>
+          <li>ยังเป็นหน้าต่างลอย ไม่ใช่ Dockable Pane แบบฝังใน Revit</li>
+          <li>ยังไม่ได้ทำ UI ตารางเต็มรูปแบบสำหรับ sort/filter/copy</li>
+          <li>ยังไม่ได้ export Excel โดยตรง แม้ข้อมูลตารางเริ่มมีโครงสร้างแล้ว</li>
+          <li>ยังไม่มี result cache แยกจาก chat history สำหรับอ้างอิงผลเก่าด้วย ID</li>
+          <li>การถอดปริมาณยังเป็นระดับเบื้องต้น ต้องตรวจเทียบกับ Schedule/BOQ มาตรฐานก่อนใช้จริง</li>
+          <li>การแก้โมเดลยังจำกัดไว้เพื่อความปลอดภัย</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>13. สรุป</h2>
+        <p>
+          เครื่องมือนี้แสดงให้เห็นว่า AI สามารถทำงานร่วมกับ Revit ได้จริงในระดับ Proof of Concept
+          โดยผู้ใช้สามารถสั่งงานด้วยภาษาปกติ แล้วระบบให้ AI ช่วยตีความ เลือกเครื่องมือ อ่านข้อมูลจากโมเดล
+          ถอดปริมาณ และสรุปผลกลับมาเป็นภาษาที่เข้าใจง่าย
+        </p>
+        <p>
+          จุดสำคัญคือ AI ไม่ได้ทำงานกับโมเดลโดยตรง แต่ทำงานผ่าน Add-in ที่ควบคุม Revit API,
+          จัดคิวคำสั่ง, แปลงหน่วย, จำกัด Token และใส่กลไกยืนยันก่อนแก้โมเดล
+          ทำให้แนวคิดนี้สามารถต่อยอดไปสู่เครื่องมือช่วยงาน BIM ที่ใช้งานจริงได้ในอนาคต
+        </p>
+      </section>
+    </main>
+
+    <div class="footer">
+      Revit AI Assistant Proof of Concept Report - Single HTML File
+    </div>
+  </div>
+</body>
+</html>

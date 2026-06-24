@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>RevitAiAssistant</Name>
+    <Assembly>RevitAiAssistant\RevitAiAssistant.dll</Assembly>
+    <AddInId>4F2E3A19-612C-4A2D-A45A-8E09D3F372E5</AddInId>
+    <FullClassName>RevitAiAssistant.App</FullClassName>
+    <VendorId>MTC</VendorId>
+    <VendorDescription>MTC, www.mtc.co.th</VendorDescription>
+  </AddIn>
+</RevitAddIns>

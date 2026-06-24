@@ -1,0 +1,60 @@
+<Window x:Class="RevitAiAssistant.UI.ChatWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Gemini AI Assistant" Height="450" Width="350"
+        WindowStartupLocation="CenterScreen"
+        Topmost="True"
+        Background="#F5F5F5">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- API Key Input -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,5">
+            <TextBlock Text="API Key:" VerticalAlignment="Center" Margin="0,0,5,0" Width="50"/>
+            <PasswordBox x:Name="pwdApiKey" Width="200" VerticalAlignment="Center"
+                         ToolTip="บันทึกแบบเข้ารหัสไว้ใน Windows user นี้หลังส่งข้อความครั้งแรก"/>
+        </StackPanel>
+
+        <!-- Model Selection -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBlock Text="Model:" VerticalAlignment="Center" Margin="0,0,5,0" Width="50"/>
+            <ComboBox x:Name="cmbModel" Width="200" SelectedIndex="0" IsEnabled="False">
+                <ComboBoxItem Content="gemini-3.5-flash" ToolTip="ล็อคสเปคไว้สำหรับ Free Tier / ทดสอบ"/>
+            </ComboBox>
+        </StackPanel>
+
+        <!-- Chat History -->
+        <ScrollViewer Grid.Row="2" x:Name="scrollViewer" VerticalScrollBarVisibility="Auto">
+            <TextBlock x:Name="txtHistory" TextWrapping="Wrap" Background="White" Padding="5"/>
+        </ScrollViewer>
+
+        <!-- Status -->
+        <TextBlock Grid.Row="3" x:Name="txtStatus" Foreground="Gray" Margin="0,5,0,5" Text="Ready"/>
+
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0" x:Name="txtInput" Height="40" TextWrapping="Wrap" AcceptsReturn="True" 
+                     KeyUp="txtInput_KeyUp" Padding="5"/>
+            <Button Grid.Column="1" x:Name="btnClear" Content="Clear" Width="40" Margin="5,0,0,0" Click="btnClear_Click"
+                    Background="#FF9800" Foreground="White" BorderThickness="0" ToolTip="ล้างประวัติแชท"/>
+            <Button Grid.Column="2" x:Name="btnStop" Content="Stop" Width="40" Margin="5,0,0,0" Click="btnStop_Click"
+                    Background="#F44336" Foreground="White" BorderThickness="0" ToolTip="หยุดการทำงานของ AI ทันที" IsEnabled="False"/>
+            <Button Grid.Column="3" x:Name="btnExport" Content="Export" Width="50" Margin="5,0,0,0" Click="btnExport_Click"
+                    Background="#4CAF50" Foreground="White" BorderThickness="0" ToolTip="Save แชทเป็นไฟล์ข้อความ"/>
+            <Button Grid.Column="4" x:Name="btnSend" Content="Send" Width="55" Margin="5,0,0,0" Click="btnSend_Click"
+                    Background="#0078D7" Foreground="White" BorderThickness="0"/>
+        </Grid>
+    </Grid>
+</Window>
